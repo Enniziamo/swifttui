@@ -1,0 +1,68 @@
+// A simple demonstration of swifttui - a Swift port of ratatui
+import swifttui
+
+print("swifttui Demo - Terminal User Interface Library")
+print("==============================================")
+
+// Demonstrate Rect
+let rect = Rect(x: 0, y: 0, width: 40, height: 10)
+print("Rect: \(rect.x), \(rect.y), \(rect.width)x\(rect.height)")
+
+// Demonstrate Point and Size
+let point = Point(x: 5, y: 5)
+let size = Size(width: 30, height: 10)
+print("Point: \(point.x), \(point.y)")
+print("Size: \(size.width)x\(size.height)")
+
+// Demonstrate Color and Style
+let redStyle = Style(foreground: .red, modifier: .bold)
+let blueBgStyle = Style(background: .blue)
+print("Red bold style ANSI prefix: \(redStyle.modifier.ansiPrefix)")
+print("Blue background ANSI code: \(blueBgStyle.background!.ansiCode)")
+
+// Demonstrate Paragraph with explicit style
+let paragraphStyle = Style(foreground: .cyan, modifier: .bold)
+let paragraph = Paragraph("Hello, swifttui!", style: paragraphStyle, alignment: .center)
+let paraRect = Rect(x: 0, y: 0, width: 30, height: 5)
+let rendered = paragraph.render(in: paraRect)
+print("Paragraph rendered (first 50 chars): \(rendered.prefix(50))")
+
+// Demonstrate Style convenience types
+let primaryBg = Style(background: .black)
+let primaryText = Style(foreground: .white, modifier: .bold)
+print("Primary background style: \(primaryBg)")
+print("Primary text style: \(primaryText)")
+
+// Demonstrate Modifier
+print("Bold modifier ansiPrefix: \(Modifier.bold.ansiPrefix)")
+print("Reset modifier ansiPrefix: \(Modifier.none.ansiPrefix)")
+
+// Demonstrate Constraint
+let fixedConstraint = Constraint.pixels(10)
+let percentConstraint = Constraint.percentage(50)
+print("Pixels constraint (available: 20): \(fixedConstraint.resolve(in: 20))")
+print("Percentage constraint (available: 100): \(percentConstraint.resolve(in: 100))")
+
+// Demonstrate Alignment
+let centerAlign = Alignment.center
+print("Center offset in 20 with total 10: \(centerAlign.offset(in: 20, total: 10))")
+
+// Demonstrate List
+let items = ["Option 1", "Option 2", "Option 3", "Option 4"]
+let list = List(items, selectedIndex: 2)
+let listRect = Rect(x: 0, y: 0, width: 20, height: 6)
+let listRendered = list.render(in: listRect)
+print("List rendered (first 60 chars): \(listRendered.prefix(60))")
+
+// Demonstrate Key enum
+let enterKey: Key = .enter
+print("Enter key: \(enterKey)")
+
+// Demonstrate Event enum
+let resizeEvent: Event = .resize(80, 24)
+let keyEvent: Event = .key(.up)
+print("Resize event: \(resizeEvent)")
+print("Key event: \(keyEvent)")
+
+print("\nswifttui Demo Complete!")
+print("This is a terminal UI library inspired by ratatui, written in Swift.")
