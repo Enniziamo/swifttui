@@ -64,5 +64,25 @@ let keyEvent: Event = .key(.up)
 print("Resize event: \(resizeEvent)")
 print("Key event: \(keyEvent)")
 
+// Feature 1: Gauge (progress bar)
+let gauge = Gauge(ratio: 0.65, label: "Downloading", filledStyle: Style(foreground: .green, modifier: .bold))
+let gaugeRect = Rect(x: 0, y: 0, width: 30, height: 1)
+print("\nGauge rendered:")
+print(gauge.render(in: gaugeRect), terminator: "")
+
+// Feature 2: Tabs (tab bar)
+let tabs = Tabs(["Home", "Library", "Settings"], selectedIndex: 1)
+let tabsRect = Rect(x: 0, y: 0, width: 35, height: 1)
+print("Tabs rendered:")
+print(tabs.render(in: tabsRect), terminator: "")
+
+// Feature 3: TerminalInput (ANSI key/event parser)
+let rawInput = "\u{001B}[A\u{001B}[3~a\u{001B}[8;100;40t"
+let events = TerminalInput.parse(rawInput)
+print("Parsed \(events.count) events from raw terminal input:")
+for event in events {
+    print("  \(event)")
+}
+
 print("\nswifttui Demo Complete!")
 print("This is a terminal UI library inspired by ratatui, written in Swift.")

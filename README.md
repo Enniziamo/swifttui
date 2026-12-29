@@ -11,8 +11,8 @@ Features
 Widget-based architecture — Build terminal interfaces using reusable components.
 Layout primitives — Geometry types, constraints, alignment, and layout helpers.
 Styling system — Foreground colors, background colors, and text modifiers.
-Built-in widgets — Block, Paragraph, Button, and List.
-Terminal events — Basic keyboard and terminal event representations.
+Built-in widgets — Block, Paragraph, Button, List, Gauge (progress bar), and Tabs (tab bar).
+Terminal events — Keyboard and terminal event representations, plus ANSI input parsing with `TerminalInput`.
 Modern Swift — Built with Swift 6 language mode and Sendable support in core types.
 Getting Started
 Requirements
@@ -127,6 +127,20 @@ print(
     )
 )
 
+Gauge, Tabs, and TerminalInput
+swift
+let gauge = Gauge(ratio: 0.65, label: "Downloading")
+print(gauge.render(in: Rect(x: 0, y: 0, width: 30, height: 1)))
+
+let tabs = Tabs(["Home", "Library", "Settings"], selectedIndex: 1)
+print(tabs.render(in: Rect(x: 0, y: 0, width: 35, height: 1)))
+
+// Decode raw terminal input (including ANSI escape sequences)
+let events = TerminalInput.parse("\u{001B}[A\r")
+print(events) // [key(.up), key(.enter)]
+
+See readfiles.md for a file-by-file explanation of the project.
+
 Architecture
 
 The library is organized around a small set of core abstractions:
@@ -141,8 +155,12 @@ Block	Bordered container widget
 Paragraph	Text rendering
 Button	Button widget
 List	List rendering
+Gauge	Progress bar widget with label or percentage overlay
+Tabs	Selectable horizontal tab bar
+StyleRenderer	Shared ANSI escape-code rendering helper
 Frame	Screen frame representation
 Key / Event	Terminal event types
+TerminalInput	Parser for raw terminal bytes and ANSI escape sequences
 Development
 
 Clone the repository:

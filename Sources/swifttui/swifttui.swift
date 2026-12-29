@@ -329,7 +329,7 @@ public struct Block: Widget {
         borderStyle: Style = Style(),
         style: Style = Style()
     ) {
-        self.child = AnyWidget(Paragraph(""))
+        self.child = AnyWidget(child)
         self.title = title
         self.titleAlignment = titleAlignment
         self.borderStyle = borderStyle
@@ -339,33 +339,41 @@ public struct Block: Widget {
     public func render(in rect: Rect) -> String {
         let effectiveWidth = rect.width
         let effectiveHeight = rect.height
-        let childContent = child?.render(in: rect) ?? ""
+        let innerWidth = Swift.max(0, effectiveWidth - 2)
+        let contentCapacity = Swift.max(0, effectiveHeight - 2)
+        let childRect = Rect(x: rect.x + 1, y: rect.y + 2, width: innerWidth, height: contentCapacity)
+        let childContent = child?.render(in: childRect) ?? ""
 
         // Draw top border
         var result = "+" + String(repeating: "-", count: Swift.max(0, effectiveWidth - 2)) + "+\n"
 
         // Draw title if present
         if let title = title, !title.isEmpty {
-            let titleLine = "|" + title + String(repeating: " ", count: Swift.max(0, effectiveWidth - 2 - title.count)) + "|"
+            let titleText = String(title.prefix(innerWidth))
+            let titleWidth = StyleRenderer.visibleLength(of: titleText)
+            let leftPad = Swift.max(0, titleAlignment.offset(in: innerWidth, total: titleWidth))
+            let rightPad = Swift.max(0, innerWidth - leftPad - titleWidth)
+            let titleLine = "|" + String(repeating: " ", count: leftPad) + titleText
+                + String(repeating: " ", count: rightPad) + "|"
             result += titleLine + "\n"
         } else {
-            result += "|" + String(repeating: " ", count: effectiveWidth - 2) + "|\n"
+            result += "|" + String(repeating: " ", count: innerWidth) + "|\n"
         }
 
         // Draw child in the middle
         let childLines = childContent.components(separatedBy: "\n")
-        let visibleChildLines = min(childLines.count, Swift.max(0, effectiveHeight - 2))
+        let visibleChildLines = min(childLines.count, contentCapacity)
         for i in 0..<visibleChildLines {
-            let line = childLines[Swift.max(0, i)]
-            let padding = effectiveWidth - 2 - line.count
+            let line = childLines[i]
+            let padding = innerWidth - StyleRenderer.visibleLength(of: line)
             result += "|" + line + String(repeating: " ", count: Swift.max(0, padding)) + "|"
-            if i < visibleChildLines - 1 {
+            if i < visibleChildLines - 1 || visibleChildLines == contentCapacity {
                 result += "\n"
             }
         }
         // Fill remaining space with empty lines
-        for _ in visibleChildLines..<Swift.max(0, effectiveHeight - 2) {
-            result += "|" + String(repeating: " ", count: effectiveWidth - 2) + "|\n"
+        for _ in visibleChildLines..<contentCapacity {
+            result += "|" + String(repeating: " ", count: innerWidth) + "|\n"
         }
 
         // Draw bottom border
@@ -393,59 +401,36 @@ public struct Paragraph: Widget {
 
     public func render(in rect: Rect) -> String {
         let lines = text.components(separatedBy: "\n")
-        let visibleLines = min(lines.count, rect.height)
+        let visibleLines = min(lines.count, Swift.max(0, rect.height))
         let clampedLines = lines.prefix(visibleLines)
+        let effectiveWidth = Swift.max(0, rect.width)
 
-    // Store effectiveWidth for later use
-    let effectiveWidth = rect.width
-    var result = ""
-    for line in clampedLines {
-        var styledLine: String
+        var result = ""
+        for line in clampedLines {
+            let styledLine: String
 
-        switch alignment {
-        case .start:
-            styledLine = line
-        case .center:
-            let padding = Swift.max(0, effectiveWidth - line.count)
-            let leftPad = padding / 2
-            styledLine = String(repeating: " ", count: leftPad) + line + String(repeating: " ", count: padding - leftPad)
-        case .end:
-            let padding = Swift.max(0, effectiveWidth - line.count)
-            styledLine = String(repeating: " ", count: padding) + line
+            switch alignment {
+            case .start:
+                styledLine = line
+            case .center:
+                let padding = Swift.max(0, effectiveWidth - line.count)
+                let leftPad = padding / 2
+                styledLine = String(repeating: " ", count: leftPad) + line + String(repeating: " ", count: padding - leftPad)
+            case .end:
+                let padding = Swift.max(0, effectiveWidth - line.count)
+                styledLine = String(repeating: " ", count: padding) + line
+            }
+
+            result += StyleRenderer.apply(styledLine, style: style) + "\n"
         }
 
-        // Apply style ANSI codes
-        let styled = applyStyle(styledLine, style: style)
-        result += styled + "\n"
-    }
-
-    // If we have fewer lines than rect height, pad with empty lines
-    let emptyLinesNeeded = Swift.max(0, rect.height - clampedLines.count)
-    for _ in 0..<emptyLinesNeeded {
-        result += applyStyle(String(repeating: " ", count: Swift.max(0, effectiveWidth)), style: style) + "\n"
-    }
-
-    return result
-    }
-
-    /// Apply ANSI style codes to a string
-    private func applyStyle(_ string: String, style: Style) -> String {
-        var ansi = ""
-
-        if style.modifier != .none {
-            ansi += "\u{001B}[\(style.modifier.ansiPrefix)m"
+        // If we have fewer lines than rect height, pad with empty lines
+        let emptyLinesNeeded = Swift.max(0, rect.height - clampedLines.count)
+        for _ in 0..<emptyLinesNeeded {
+            result += StyleRenderer.apply(String(repeating: " ", count: effectiveWidth), style: style) + "\n"
         }
 
-        if let fg = style.foreground {
-            ansi += "\u{001B}[3\(fg.ansiCode)m"
-        }
-
-        if let bg = style.background {
-            ansi += "\u{001B}[4\(bg.ansiCode)m"
-        }
-
-        let reset = "\u{001B}[0m"
-        return ansi + string + reset
+        return result
     }
 }
 
@@ -467,42 +452,20 @@ public struct Button: Widget {
 
     public func render(in rect: Rect) -> String {
         let lines = title.components(separatedBy: "\n")
-        let visibleLines = min(lines.count, rect.height)
+        let visibleLines = min(lines.count, Swift.max(0, rect.height))
         let clampedLines = lines.prefix(visibleLines)
 
         var result = ""
         for line in clampedLines {
-            let effectiveWidth = rect.width
-            let styledLine = applyStyle(line, style: style)
-            result += styledLine + "\n"
+            result += StyleRenderer.apply(line, style: style) + "\n"
         }
 
         // If no lines rendered, show default button text
         if result.isEmpty {
-            let styledBtn = applyStyle("Press", style: style)
-            result = styledBtn + "\n"
+            result = StyleRenderer.apply("Press", style: style) + "\n"
         }
 
         return result
-    }
-
-    private func applyStyle(_ string: String, style: Style) -> String {
-        var ansi = ""
-
-        if style.modifier != .none {
-            ansi += "\u{001B}[\(style.modifier.ansiPrefix)m"
-        }
-
-        if let fg = style.foreground {
-            ansi += "\u{001B}[3\(fg.ansiCode)m"
-        }
-
-        if let bg = style.background {
-            ansi += "\u{001B}[4\(bg.ansiCode)m"
-        }
-
-        let reset = "\u{001B}[0m"
-        return ansi + string + reset
     }
 }
 
@@ -529,7 +492,7 @@ public struct List: Widget {
     }
 
     public func render(in rect: Rect) -> String {
-        let effectiveHeight = rect.height
+        let effectiveHeight = Swift.max(0, rect.height)
         let itemCount = min(items.count, effectiveHeight)
         let selectedIdx = selectedIndex % max(1, items.count)
 
@@ -540,36 +503,16 @@ public struct List: Widget {
             let isSelected = i == selectedIdx
             let lineStyle = isSelected ? selectedStyle : style
             let prefix = isSelected ? "▸ " : "  "
-            let styledItem = applyStyle(prefix + item, style: lineStyle)
-            result += styledItem + "\n"
+            result += StyleRenderer.apply(prefix + item, style: lineStyle) + "\n"
         }
 
         // Fill remaining space
         let emptyLines = Swift.max(0, effectiveHeight - itemCount)
         for _ in 0..<emptyLines {
-            result += applyStyle(String(repeating: " ", count: rect.width), style: style) + "\n"
+            result += StyleRenderer.apply(String(repeating: " ", count: Swift.max(0, rect.width)), style: style) + "\n"
         }
 
         return result
-    }
-
-    private func applyStyle(_ string: String, style: Style) -> String {
-        var ansi = ""
-
-        if style.modifier != .none {
-            ansi += "\u{001B}[\(style.modifier.ansiPrefix)m"
-        }
-
-        if let fg = style.foreground {
-            ansi += "\u{001B}[3\(fg.ansiCode)m"
-        }
-
-        if let bg = style.background {
-            ansi += "\u{001B}[4\(bg.ansiCode)m"
-        }
-
-        let reset = "\u{001B}[0m"
-        return ansi + string + reset
     }
 }
 
@@ -672,6 +615,8 @@ public enum Key: Equatable, Sendable {
     case backspace
     case delete
     case tab
+    case home
+    case end
     case unknown(Int) // raw key code
 
     public var character: Character? {
@@ -730,6 +675,8 @@ public func centeredText(_ text: String, style: Style = Style(), in rect: Rect) 
 
 // MARK: - Package Public API Exports
 
-// The types above are the public API of the swifttui package.
+// The types declared across swifttui.swift, StyleRenderer.swift, Gauge.swift,
+// Tabs.swift and TerminalInput.swift form the public API of the package.
 // Users can import swifttui and use: Rect, Size, Point, Style, Color, Modifier,
-// Widget, Block, Paragraph, Button, List, verticalLayout, gridLayout, Frame, Key, Event.
+// Widget, Block, Paragraph, Button, List, Gauge, Tabs, verticalLayout, gridLayout,
+// Frame, Key, Event, StyleRenderer and TerminalInput.
