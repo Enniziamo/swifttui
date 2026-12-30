@@ -11,7 +11,7 @@ Features
 Widget-based architecture — Build terminal interfaces using reusable components.
 Layout primitives — Geometry types, constraints, alignment, and layout helpers.
 Styling system — Foreground colors, background colors, and text modifiers.
-Built-in widgets — Block, Paragraph, Button, List, Gauge (progress bar), and Tabs (tab bar).
+Built-in widgets — Block, Paragraph, Button, List, Gauge (progress bar), Tabs (tab bar), and Table (tabular data).
 Terminal events — Keyboard and terminal event representations, plus ANSI input parsing with `TerminalInput`.
 Modern Swift — Built with Swift 6 language mode and Sendable support in core types.
 Getting Started
@@ -127,13 +127,22 @@ print(
     )
 )
 
-Gauge, Tabs, and TerminalInput
+Gauge, Tabs, Table, and TerminalInput
 swift
 let gauge = Gauge(ratio: 0.65, label: "Downloading")
 print(gauge.render(in: Rect(x: 0, y: 0, width: 30, height: 1)))
 
 let tabs = Tabs(["Home", "Library", "Settings"], selectedIndex: 1)
 print(tabs.render(in: Rect(x: 0, y: 0, width: 35, height: 1)))
+
+let table = Table(
+    headers: ["Name", "Role"],
+    rows: [
+        ["Alice", "Admin"],
+        ["Bob", "User"]
+    ]
+)
+print(table.render(in: Rect(x: 0, y: 0, width: 24, height: 5)))
 
 // Decode raw terminal input (including ANSI escape sequences)
 let events = TerminalInput.parse("\u{001B}[A\r")
@@ -157,6 +166,7 @@ Button	Button widget
 List	List rendering
 Gauge	Progress bar widget with label or percentage overlay
 Tabs	Selectable horizontal tab bar
+Table	Aligned tabular data with optional headers
 StyleRenderer	Shared ANSI escape-code rendering helper
 Frame	Screen frame representation
 Key / Event	Terminal event types

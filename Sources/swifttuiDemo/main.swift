@@ -84,5 +84,17 @@ for event in events {
     print("  \(event)")
 }
 
+// Feature 4: Table (tabular data)
+let table = Table(
+    headers: ["Name", "Role"],
+    rows: [
+        ["Alice", "Admin"],
+        ["Bob", "User"]
+    ]
+)
+let tableRect = Rect(x: 0, y: 0, width: 24, height: 5)
+print("\nTable rendered:")
+print(table.render(in: tableRect), terminator: "")
+
 print("\nswifttui Demo Complete!")
 print("This is a terminal UI library inspired by ratatui, written in Swift.")

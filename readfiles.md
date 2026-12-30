@@ -20,12 +20,13 @@ Sources/
     Gauge.swift           Feature 1: progress bar widget
     Tabs.swift            Feature 2: selectable tab bar widget
     TerminalInput.swift   Feature 3: raw terminal input parser
+    Table.swift           Feature 4: tabular data widget
   swifttuiDemo/
     main.swift            Runnable demo executable
 Tests/
   swifttuiTests/
     swifttuiTests.swift       Tests for core types and widgets
-    FeatureTests.swift        Tests for the three new features and helpers
+    FeatureTests.swift        Tests for the four features and helpers
 ```
 
 ## Build and configuration files
@@ -121,14 +122,23 @@ Home/End/Delete sequences (`ESC[H`, `ESC[F`, `ESC[1~`, `ESC[3~`, `ESC[4~`,
 printable ASCII, and multi-byte UTF-8 characters. Incomplete escape sequences
 degrade gracefully to `.esc`.
 
+### `Table.swift` — Feature 4: Tabular data
+Defines the `Table` widget for displaying rows of text in aligned columns with
+an optional header row and header separator line. Column widths are computed
+from headers and row content and shrunk proportionally (largest first) to fit
+the rect width, with remaining space given to the last column. Cells are
+padded or truncated to fit their column, and rendering never exceeds `rect.width`
+or `rect.height`. Configurable properties include `style`, `headerStyle`,
+`separatorStyle`, `columnSpacing`, and `showHeaderSeparator`.
+
 ## Demo executable (`Sources/swifttuiDemo/`)
 
 ### `main.swift`
 A runnable showcase (`swift run swifttui-demo`) that prints examples of the core
 API (`Rect`, `Point`, `Size`, `Style`, `Color`, `Modifier`, `Constraint`,
-`Alignment`, `Paragraph`, `List`, `Key`, `Event`) and then demonstrates all three
-new features: rendering a `Gauge`, rendering `Tabs`, and parsing raw terminal
-input with `TerminalInput`.
+`Alignment`, `Paragraph`, `List`, `Key`, `Event`) and then demonstrates the four
+features: rendering a `Gauge`, rendering `Tabs`, parsing raw terminal input with
+`TerminalInput`, and rendering a `Table`.
 
 ## Test files (`Tests/swifttuiTests/`)
 
@@ -140,11 +150,12 @@ ANSI codes, styles, `Paragraph`, `Button`, `List`, `Block`, `Key`, `Event`, and
 alignment offsets.
 
 ### `FeatureTests.swift`
-Tests for the three new features and supporting changes:
+Tests for the four features and supporting changes:
 - `Gauge` percentage/fill output, ratio clamping, and empty-rect handling.
 - `Tabs` selected styling, width clipping, and index clamping.
 - `TerminalInput` arrows, control keys, Home/End/Delete, resize reports, UTF-8
   decoding, and incomplete escape sequences.
+- `Table` header and row output, width clipping, and empty-rect handling.
 - `Block` child rendering, `StyleRenderer.visibleLength`, and the new `Key.home` /
   `Key.end` cases.
 
@@ -152,6 +163,7 @@ Tests for the three new features and supporting changes:
 
 A typical flow is: `TerminalInput` decodes terminal input into `Key`/`Event`
 values -> application state selects widgets and styles -> widgets such as
-`Paragraph`, `List`, `Gauge`, and `Tabs` render into a `Rect` (optionally wrapped
-in a `Block` or positioned with layout helpers) -> `StyleRenderer` produces ANSI
-escape sequences -> the resulting string is written to the terminal.
+`Paragraph`, `List`, `Gauge`, `Tabs`, and `Table` render into a `Rect` (optionally
+wrapped in a `Block` or positioned with layout helpers) -> `StyleRenderer`
+produces ANSI escape sequences -> the resulting string is written to the
+terminal.

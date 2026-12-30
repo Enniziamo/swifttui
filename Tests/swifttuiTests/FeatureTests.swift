@@ -84,6 +84,41 @@ import Testing
     #expect(TerminalInput.parseKeys("\u{001B}X") == [.esc, .char("X")])
 }
 
+// MARK: - Feature 4: Table
+
+@Test func testTableRendersHeadersAndRows() async throws {
+    let table = Table(
+        headers: ["Name", "Role"],
+        rows: [
+            ["Alice", "Admin"],
+            ["Bob", "User"]
+        ]
+    )
+    let output = table.render(in: Rect(x: 0, y: 0, width: 20, height: 5))
+    #expect(output.contains("Name"))
+    #expect(output.contains("Role"))
+    #expect(output.contains("Alice"))
+    #expect(output.contains("Admin"))
+    #expect(output.contains("─")) // header separator
+}
+
+@Test func testTableClipsToWidth() async throws {
+    let table = Table(
+        headers: ["Column", "Value"],
+        rows: [["averylongname", "12345"]],
+        columnSpacing: 1
+    )
+    let output = table.render(in: Rect(x: 0, y: 0, width: 10, height: 3))
+    let lines = output.components(separatedBy: "\n")
+    #expect(StyleRenderer.visibleLength(of: lines[0]) == 10)
+    #expect(StyleRenderer.visibleLength(of: lines[1]) == 10)
+}
+
+@Test func testTableEmptyRect() async throws {
+    let table = Table(headers: ["A"], rows: [["1"]])
+    #expect(table.render(in: Rect.zero) == "")
+}
+
 // MARK: - Supporting Improvements
 
 @Test func testBlockRendersChild() async throws {
