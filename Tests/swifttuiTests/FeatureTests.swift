@@ -210,6 +210,114 @@ import Testing
     #expect(StyleRenderer.visibleLength(of: "a\u{001B}[31mb\u{001B}[0m") == 2)
 }
 
+// MARK: - Feature 7: Rule
+
+@Test func testRuleRendersLineAndTitle() async throws {
+    let rule = Rule(title: "Info", alignment: .center)
+    let output = rule.render(in: Rect(x: 0, y: 0, width: 10, height: 1))
+    let line = plainLines(output)[0]
+    #expect(StyleRenderer.visibleLength(of: line) == 10)
+    #expect(line.contains("Info"))
+    #expect(line.hasPrefix("──"))
+    #expect(line.hasSuffix("──"))
+}
+
+@Test func testRuleAlignmentsAndClipping() async throws {
+    let start = Rule(title: "T", alignment: .start)
+    let end = Rule(title: "T", alignment: .end)
+    let clipped = Rule(title: "LongTitle", alignment: .center)
+    #expect(plainLines(start.render(in: Rect(x: 0, y: 0, width: 8, height: 1)))[0].hasPrefix(" T "))
+    #expect(plainLines(end.render(in: Rect(x: 0, y: 0, width: 8, height: 1)))[0].hasSuffix(" T "))
+    let clippedLine = plainLines(clipped.render(in: Rect(x: 0, y: 0, width: 4, height: 1)))[0]
+    #expect(StyleRenderer.visibleLength(of: clippedLine) == 4)
+    #expect(clippedLine == " Lon")
+}
+
+@Test func testRuleEmptyRectAndPadding() async throws {
+    let rule = Rule()
+    #expect(rule.render(in: Rect.zero) == "")
+    let lines = plainLines(rule.render(in: Rect(x: 0, y: 0, width: 5, height: 2)))
+    #expect(lines.count == 2)
+    #expect(lines[0] == "─────")
+    #expect(lines[1] == "     ")
+}
+
+// MARK: - Feature 8: Text (styled spans)
+
+@Test func testTextRendersStyledSpans() async throws {
+    let text = Text([
+        TextSpan("Hi ", style: Style(foreground: .red)),
+        TextSpan("There", style: Style(foreground: .green, modifier: .bold))
+    ])
+    let output = text.render(in: Rect(x: 0, y: 0, width: 10, height: 1))
+    let line = plainLines(output)[0]
+    #expect(line.hasPrefix("Hi There"))
+    #expect(StyleRenderer.visibleLength(of: line) == 10)
+    #expect(output.contains("\u{001B}[31m")) // red
+    #expect(output.contains("\u{001B}[32m")) // green
+    #expect(output.contains("\u{001B}[1m"))  // bold
+}
+
+@Test func testTextAlignmentAndClipping() async throws {
+    let centered = Text("Hi", alignment: .center)
+    let end = Text("Hi", alignment: .end)
+    let clipped = Text([
+        TextSpan("Hello"),
+        TextSpan("World")
+    ])
+    #expect(plainLines(centered.render(in: Rect(x: 0, y: 0, width: 6, height: 1)))[0] == "  Hi  ")
+    #expect(plainLines(end.render(in: Rect(x: 0, y: 0, width: 6, height: 1)))[0] == "    Hi")
+    #expect(plainLines(clipped.render(in: Rect(x: 0, y: 0, width: 7, height: 1)))[0] == "HelloWo")
+}
+
+@Test func testTextEmptyRect() async throws {
+    let text = Text("Hello")
+    #expect(text.render(in: Rect.zero) == "")
+}
+
+// MARK: - Feature 9: Padding
+
+@Test func testPaddingInsetsChild() async throws {
+    let padded = Padding(Insets(top: 1, right: 1, bottom: 1, left: 2), child: Paragraph("Hi"))
+    let output = padded.render(in: Rect(x: 0, y: 0, width: 8, height: 4))
+    let lines = plainLines(output)
+    #expect(lines.count == 4)
+    #expect(lines[0] == "        ")
+    #expect(lines[1].hasPrefix("  Hi"))
+    #expect(StyleRenderer.visibleLength(of: lines[1]) == 8)
+    #expect(lines[3] == "        ")
+}
+
+@Test func testPaddingHandlesSmallRect() async throws {
+    let padded = Padding(Insets(2), child: Paragraph("X"))
+    let output = padded.render(in: Rect(x: 0, y: 0, width: 3, height: 2))
+    let lines = plainLines(output)
+    #expect(lines == ["   ", "   "])
+    #expect(Padding(Insets(1), child: Paragraph("X")).render(in: Rect.zero) == "")
+}
+
+@Test func testPaddingConvenienceInit() async throws {
+    let padded = Padding(horizontal: 1, vertical: 0, child: Text("AB"))
+    let lines = plainLines(padded.render(in: Rect(x: 0, y: 0, width: 5, height: 1)))
+    #expect(lines[0] == " AB  ")
+}
+
+// MARK: - Feature 10: Clear
+
+@Test func testClearFillsArea() async throws {
+    let clear = Clear()
+    let lines = plainLines(clear.render(in: Rect(x: 0, y: 0, width: 4, height: 2)))
+    #expect(lines == ["    ", "    "])
+}
+
+@Test func testClearWithStyleAndEmptyRect() async throws {
+    let clear = Clear(style: Style(background: .blue))
+    let output = clear.render(in: Rect(x: 0, y: 0, width: 3, height: 1))
+    #expect(output.contains("\u{001B}[44m"))
+    #expect(plainLines(output)[0] == "   ")
+    #expect(Clear().render(in: Rect.zero) == "")
+}
+
 @Test func testKeyHomeAndEnd() async throws {
     #expect(Key.home == .home)
     #expect(Key.end == .end)

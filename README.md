@@ -127,7 +127,7 @@ print(
     )
 )
 
-Gauge, Tabs, Table, Sparkline, Scrollbar, and TerminalInput
+Gauge, Tabs, Table, Sparkline, Scrollbar, Rule, Text, Padding, Clear, and TerminalInput
 swift
 let gauge = Gauge(ratio: 0.65, label: "Downloading")
 print(gauge.render(in: Rect(x: 0, y: 0, width: 30, height: 1)))
@@ -149,6 +149,21 @@ print(sparkline.render(in: Rect(x: 0, y: 0, width: 20, height: 1)))
 
 let scrollbar = Scrollbar(position: 15, contentLength: 100, viewportLength: 25)
 print(scrollbar.render(in: Rect(x: 0, y: 0, width: 1, height: 8)))
+
+let rule = Rule(title: "Section", alignment: .center)
+print(rule.render(in: Rect(x: 0, y: 0, width: 24, height: 1)))
+
+let text = Text([
+    TextSpan("Status: ", style: Style(foreground: .white)),
+    TextSpan("OK", style: Style(foreground: .green, modifier: .bold))
+])
+print(text.render(in: Rect(x: 0, y: 0, width: 20, height: 1)))
+
+let padded = Padding(Insets(horizontal: 2, vertical: 0), child: Paragraph("Inset"))
+print(padded.render(in: Rect(x: 0, y: 0, width: 20, height: 1)))
+
+let clear = Clear()
+print(clear.render(in: Rect(x: 0, y: 0, width: 10, height: 1)))
 
 // Decode raw terminal input (including ANSI escape sequences)
 let events = TerminalInput.parse("\u{001B}[A\r")

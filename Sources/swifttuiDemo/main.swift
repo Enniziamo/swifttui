@@ -113,5 +113,28 @@ let scrollbarRect = Rect(x: 0, y: 0, width: 1, height: 8)
 print("Scrollbar rendered:")
 print(scrollbar.render(in: scrollbarRect), terminator: "")
 
+// Feature 7: Rule (divider)
+let rule = Rule(title: "Section", alignment: .center, style: Style(foreground: .brightBlack))
+print("\nRule rendered:")
+print(rule.render(in: Rect(x: 0, y: 0, width: 30, height: 1)), terminator: "")
+
+// Feature 8: Text (styled spans)
+let text = Text([
+    TextSpan("Status: ", style: Style(foreground: .white)),
+    TextSpan("OK", style: Style(foreground: .green, modifier: .bold))
+])
+print("Text rendered:")
+print(text.render(in: Rect(x: 0, y: 0, width: 20, height: 1)), terminator: "")
+
+// Feature 9: Padding (layout inset)
+let padded = Padding(Insets(horizontal: 2, vertical: 0), child: Paragraph("Inset", style: Style(foreground: .yellow)))
+print("Padding rendered:")
+print(padded.render(in: Rect(x: 0, y: 0, width: 20, height: 1)), terminator: "")
+
+// Feature 10: Clear (erase area)
+let clear = Clear(style: Style(background: .blue))
+print("Clear rendered (blue background line):")
+print(clear.render(in: Rect(x: 0, y: 0, width: 10, height: 1)), terminator: "")
+
 print("\nswifttui Demo Complete!")
 print("This is a terminal UI library inspired by ratatui, written in Swift.")
