@@ -96,5 +96,22 @@ let tableRect = Rect(x: 0, y: 0, width: 24, height: 5)
 print("\nTable rendered:")
 print(table.render(in: tableRect), terminator: "")
 
+// Feature 5: Sparkline (compact trend bars)
+let sparkline = Sparkline([0, 2, 5, 3, 8, 6, 10, 4, 7], style: Style(foreground: .magenta))
+let sparklineRect = Rect(x: 0, y: 0, width: 20, height: 1)
+print("\nSparkline rendered:")
+print(sparkline.render(in: sparklineRect), terminator: "")
+
+// Feature 6: Scrollbar (scroll position indicator)
+let scrollbar = Scrollbar(
+    orientation: .vertical,
+    position: 15,
+    contentLength: 100,
+    viewportLength: 25
+)
+let scrollbarRect = Rect(x: 0, y: 0, width: 1, height: 8)
+print("Scrollbar rendered:")
+print(scrollbar.render(in: scrollbarRect), terminator: "")
+
 print("\nswifttui Demo Complete!")
 print("This is a terminal UI library inspired by ratatui, written in Swift.")

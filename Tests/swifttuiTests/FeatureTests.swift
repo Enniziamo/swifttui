@@ -119,6 +119,87 @@ import Testing
     #expect(table.render(in: Rect.zero) == "")
 }
 
+// MARK: - Feature 5: Sparkline
+
+@Test func testSparklineScalesValuesToSymbols() async throws {
+    let sparkline = Sparkline([0, 2, 4, 6, 8], maximum: 8)
+    let output = sparkline.render(in: Rect(x: 0, y: 0, width: 5, height: 1))
+    #expect(stripANSI(output).trimmingCharacters(in: .whitespacesAndNewlines) == "▁▃▅▇█")
+    #expect(output.contains("\u{001B}[36m")) // cyan style
+    #expect(output.contains("\u{001B}[0m"))  // reset
+}
+
+@Test func testSparklineClipsWidthAndPadsHeight() async throws {
+    let sparkline = Sparkline([1, 2, 3, 4], maximum: 4)
+    let output = sparkline.render(in: Rect(x: 0, y: 0, width: 2, height: 2))
+    let lines = plainLines(output)
+    #expect(lines.count == 2)
+    #expect(StyleRenderer.visibleLength(of: lines[0]) == 2)
+    #expect(StyleRenderer.visibleLength(of: lines[1]) == 2)
+    #expect(lines[0] == "▃▅")
+}
+
+@Test func testSparklineHandlesInvalidValuesAndCustomSymbols() async throws {
+    let sparkline = Sparkline(
+        [-5, .nan, .infinity, 3],
+        maximum: 3,
+        symbols: [" ", "x"]
+    )
+    let output = sparkline.render(in: Rect(x: 0, y: 0, width: 4, height: 1))
+    #expect(plainLines(output)[0] == "   x")
+}
+
+@Test func testSparklineEmptyRectAndEmptyData() async throws {
+    let sparkline = Sparkline([1, 2, 3])
+    #expect(sparkline.render(in: Rect.zero) == "")
+    #expect(sparkline.render(in: Rect(x: 0, y: 0, width: 5, height: 0)) == "")
+    #expect(plainLines(Sparkline([]).render(in: Rect(x: 0, y: 0, width: 4, height: 1)))[0] == "    ")
+}
+
+// MARK: - Feature 6: Scrollbar
+
+@Test func testScrollbarVerticalThumbPositionAndSize() async throws {
+    let rect = Rect(x: 0, y: 0, width: 1, height: 8)
+    let top = Scrollbar(position: 0, contentLength: 100, viewportLength: 25)
+    let middle = Scrollbar(position: 37, contentLength: 100, viewportLength: 25)
+    let bottom = Scrollbar(position: 75, contentLength: 100, viewportLength: 25)
+
+    #expect(plainLines(top.render(in: rect)) == ["█", "█", "│", "│", "│", "│", "│", "│"])
+    #expect(plainLines(middle.render(in: rect)) == ["│", "│", "│", "█", "█", "│", "│", "│"])
+    #expect(plainLines(bottom.render(in: rect)) == ["│", "│", "│", "│", "│", "│", "█", "█"])
+    #expect(top.render(in: rect).contains("\u{001B}[36m")) // cyan thumb style
+}
+
+@Test func testScrollbarHorizontal() async throws {
+    let scrollbar = Scrollbar(
+        orientation: .horizontal,
+        position: 0,
+        contentLength: 10,
+        viewportLength: 5,
+        trackSymbol: "·",
+        thumbSymbol: "="
+    )
+    let lines = plainLines(scrollbar.render(in: Rect(x: 0, y: 0, width: 10, height: 2)))
+    #expect(lines[0] == "=====·····")
+    #expect(lines[1] == String(repeating: " ", count: 10))
+}
+
+@Test func testScrollbarClampsPositionAndViewport() async throws {
+    let rect = Rect(x: 0, y: 0, width: 1, height: 4)
+    let over = Scrollbar(position: 999, contentLength: 20, viewportLength: 5)
+    let under = Scrollbar(position: -10, contentLength: 20, viewportLength: 5)
+    let full = Scrollbar(position: 0, contentLength: 5, viewportLength: 20)
+    #expect(plainLines(over.render(in: rect)) == ["│", "│", "│", "█"])
+    #expect(plainLines(under.render(in: rect)) == ["█", "│", "│", "│"])
+    #expect(plainLines(full.render(in: rect)) == Array(repeating: "█", count: 4))
+}
+
+@Test func testScrollbarEmptyRect() async throws {
+    let scrollbar = Scrollbar(position: 1, contentLength: 10, viewportLength: 2)
+    #expect(scrollbar.render(in: Rect.zero) == "")
+    #expect(scrollbar.render(in: Rect(x: 0, y: 0, width: 1, height: 0)) == "")
+}
+
 // MARK: - Supporting Improvements
 
 @Test func testBlockRendersChild() async throws {
@@ -132,6 +213,11 @@ import Testing
 @Test func testKeyHomeAndEnd() async throws {
     #expect(Key.home == .home)
     #expect(Key.end == .end)
+}
+
+/// Splits rendered output into printable lines without a trailing empty element.
+private func plainLines(_ text: String) -> [String] {
+    stripANSI(text).components(separatedBy: "\n").dropLast()
 }
 
 /// Removes ANSI CSI escape sequences to inspect the printable characters of a render.

@@ -11,7 +11,7 @@ Features
 Widget-based architecture — Build terminal interfaces using reusable components.
 Layout primitives — Geometry types, constraints, alignment, and layout helpers.
 Styling system — Foreground colors, background colors, and text modifiers.
-Built-in widgets — Block, Paragraph, Button, List, Gauge (progress bar), Tabs (tab bar), and Table (tabular data).
+Built-in widgets — Block, Paragraph, Button, List, Gauge (progress bar), Tabs (tab bar), Table (tabular data), Sparkline (compact trend bars), and Scrollbar (scroll indicator).
 Terminal events — Keyboard and terminal event representations, plus ANSI input parsing with `TerminalInput`.
 Modern Swift — Built with Swift 6 language mode and Sendable support in core types.
 Getting Started
@@ -127,7 +127,7 @@ print(
     )
 )
 
-Gauge, Tabs, Table, and TerminalInput
+Gauge, Tabs, Table, Sparkline, Scrollbar, and TerminalInput
 swift
 let gauge = Gauge(ratio: 0.65, label: "Downloading")
 print(gauge.render(in: Rect(x: 0, y: 0, width: 30, height: 1)))
@@ -144,11 +144,17 @@ let table = Table(
 )
 print(table.render(in: Rect(x: 0, y: 0, width: 24, height: 5)))
 
+let sparkline = Sparkline([0, 2, 5, 3, 8, 6, 10])
+print(sparkline.render(in: Rect(x: 0, y: 0, width: 20, height: 1)))
+
+let scrollbar = Scrollbar(position: 15, contentLength: 100, viewportLength: 25)
+print(scrollbar.render(in: Rect(x: 0, y: 0, width: 1, height: 8)))
+
 // Decode raw terminal input (including ANSI escape sequences)
 let events = TerminalInput.parse("\u{001B}[A\r")
 print(events) // [key(.up), key(.enter)]
 
-See readfiles.md for a file-by-file explanation of the project.
+See the `examples/` folder for seven step-by-step Swift scripts, and readfiles.md for a file-by-file explanation of the project.
 
 Architecture
 
@@ -167,6 +173,8 @@ List	List rendering
 Gauge	Progress bar widget with label or percentage overlay
 Tabs	Selectable horizontal tab bar
 Table	Aligned tabular data with optional headers
+Sparkline	Compact bar-graph for numeric trends
+Scrollbar / ScrollbarOrientation	Scroll position indicator (vertical or horizontal)
 StyleRenderer	Shared ANSI escape-code rendering helper
 Frame	Screen frame representation
 Key / Event	Terminal event types
