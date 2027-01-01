@@ -675,11 +675,10 @@ public func centeredText(_ text: String, style: Style = Style(), in rect: Rect) 
 
 // MARK: - Package Public API Exports
 
-// The types declared across swifttui.swift, StyleRenderer.swift, Gauge.swift,
-// Tabs.swift, TerminalInput.swift, Table.swift, Sparkline.swift, Scrollbar.swift,
-// Rule.swift, Text.swift, Padding.swift and Clear.swift
+// The types declared across the source files in Sources/swifttui/
 // form the public API of the package.
 // Users can import swifttui and use: Rect, Size, Point, Style, Color, Modifier,
 // Widget, Block, Paragraph, Button, List, Gauge, Tabs, Table, Sparkline,
 // Scrollbar, ScrollbarOrientation, Rule, Text, TextSpan, Padding, Insets, Clear,
+// BarChart, BarChartItem, ListWidget, Tree, TreeNode, Spinner, Canvas,
 // verticalLayout, gridLayout, Frame, Key, Event, StyleRenderer and TerminalInput.

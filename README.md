@@ -127,7 +127,7 @@ print(
     )
 )
 
-Gauge, Tabs, Table, Sparkline, Scrollbar, Rule, Text, Padding, Clear, and TerminalInput
+Gauge, Tabs, Table, Sparkline, Scrollbar, Rule, Text, Padding, Clear, BarChart, ListWidget, Tree, Spinner, Canvas, and TerminalInput
 swift
 let gauge = Gauge(ratio: 0.65, label: "Downloading")
 print(gauge.render(in: Rect(x: 0, y: 0, width: 30, height: 1)))
@@ -165,11 +165,27 @@ print(padded.render(in: Rect(x: 0, y: 0, width: 20, height: 1)))
 let clear = Clear()
 print(clear.render(in: Rect(x: 0, y: 0, width: 10, height: 1)))
 
+let chart = BarChart([BarChartItem("API", value: 12), BarChartItem("DB", value: 7)], maximum: 12)
+print(chart.render(in: Rect(x: 0, y: 0, width: 22, height: 2)))
+
+let scrollableList = ListWidget(items: ["Inbox", "Archive", "Trash"], selectedIndex: 1, offset: 0)
+print(scrollableList.render(in: Rect(x: 0, y: 0, width: 14, height: 2)))
+
+let tree = Tree([TreeNode("src", children: [TreeNode("main.swift"), TreeNode("lib.swift")])])
+print(tree.render(in: Rect(x: 0, y: 0, width: 20, height: 3)))
+
+let spinner = Spinner(frameIndex: 1, label: "Loading")
+print(spinner.render(in: Rect(x: 0, y: 0, width: 16, height: 1)))
+
+var canvas = Canvas(width: 8, height: 2)
+canvas.drawText(x: 1, y: 1, text: "Hello")
+print(canvas.render(in: Rect(x: 0, y: 0, width: 8, height: 2)))
+
 // Decode raw terminal input (including ANSI escape sequences)
 let events = TerminalInput.parse("\u{001B}[A\r")
 print(events) // [key(.up), key(.enter)]
 
-See the `examples/` folder for seven step-by-step Swift scripts, and readfiles.md for a file-by-file explanation of the project.
+See the `examples/` folder for ten step-by-step Swift scripts, and readfiles.md for a file-by-file explanation of the project.
 
 Architecture
 

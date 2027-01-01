@@ -23,21 +23,34 @@ Sources/
     Table.swift           Feature 4: tabular data widget
     Sparkline.swift       Feature 5: compact trend bar widget
     Scrollbar.swift       Feature 6: scroll position indicator widget
+    Rule.swift            Feature 7: horizontal divider rule widget
+    Text.swift            Feature 8: inline styled text spans widget
+    Padding.swift         Feature 9: inset/padding layout wrapper
+    Clear.swift           Feature 10: blank-area fill widget
+    BarChart.swift        Feature 11: horizontal bar chart widget
+    ListWidget.swift      Feature 12: scrollable selectable list widget
+    Tree.swift            Feature 13: hierarchical tree view widget
+    Spinner.swift         Feature 14: frame-based activity spinner widget
+    Canvas.swift          Feature 15: mutable character drawing canvas widget
   swifttuiDemo/
     main.swift            Runnable demo executable
 examples/
-  README.md                     Step-by-step guide and run commands
-  01_basics.swift               Step 1: geometry, styles, Paragraph
-  02_layout_and_widgets.swift   Step 2: Block, Button, List, Frame, layouts
-  03_progress_and_navigation.swift  Step 3: Gauge and Tabs
-  04_table_data.swift           Step 4: Table
-  05_charts_and_scrolling.swift Step 5: Sparkline and Scrollbar
-  06_terminal_input.swift       Step 6: TerminalInput, Key, Event
-  07_full_dashboard.swift       Step 7: composed stateful dashboard
+  README.md                           Step-by-step guide and run commands
+  01_basics.swift                     Step 1: geometry, styles, Paragraph
+  02_layout_and_widgets.swift         Step 2: Block, Button, List, Frame, layouts
+  03_progress_and_navigation.swift    Step 3: Gauge and Tabs
+  04_table_data.swift                 Step 4: Table
+  05_charts_and_scrolling.swift       Step 5: Sparkline and Scrollbar
+  06_terminal_input.swift             Step 6: TerminalInput, Key, Event
+  07_full_dashboard.swift             Step 7: composed stateful dashboard
+  08_rule_text_padding_clear.swift    Step 8: Rule, Text, Padding, Clear
+  09_barchart_list_tree.swift         Step 9: BarChart, ListWidget, Tree
+  10_spinner_canvas.swift             Step 10: Spinner and Canvas
 Tests/
   swifttuiTests/
     swifttuiTests.swift       Tests for core types and widgets
-    FeatureTests.swift        Tests for the six features and helpers
+    FeatureTests.swift        Tests for features 1-10 and helpers
+    MoreFeatureTests.swift    Tests for features 11-15
 ```
 
 ## Feature index
@@ -50,6 +63,15 @@ Tests/
 | 4 | `Table.swift` | `Table` | Aligned tabular data with optional header and separator |
 | 5 | `Sparkline.swift` | `Sparkline` | Compact block-character bar graph for numeric trends |
 | 6 | `Scrollbar.swift` | `Scrollbar`, `ScrollbarOrientation` | Vertical or horizontal scroll thumb/track indicator |
+| 7 | `Rule.swift` | `Rule` | Horizontal divider line with optional aligned title |
+| 8 | `Text.swift` | `Text`, `TextSpan` | Inline multi-span styled text with alignment/clipping |
+| 9 | `Padding.swift` | `Padding`, `Insets` | Layout wrapper that insets a child and fills padding area |
+| 10 | `Clear.swift` | `Clear` | Fills a rect with spaces (optionally styled) to erase an area |
+| 11 | `BarChart.swift` | `BarChart`, `BarChartItem` | Horizontal labeled bar chart scaled to a maximum value |
+| 12 | `ListWidget.swift` | `ListWidget` | Scrollable list with selection highlight and viewport offset |
+| 13 | `Tree.swift` | `Tree`, `TreeNode` | Hierarchical tree view with expand/collapse markers |
+| 14 | `Spinner.swift` | `Spinner` | Frame-based activity indicator (index-driven animation) |
+| 15 | `Canvas.swift` | `Canvas` | Mutable 2D character buffer with drawing primitives |
 
 ## Build and configuration files
 
@@ -65,9 +87,9 @@ the Swift standard library (plus the Swift Testing framework in tests).
 
 ### `README.md`
 Project overview, installation instructions, usage examples (Paragraph, Style,
-List, Block, Gauge, Tabs, Table, Sparkline, Scrollbar, TerminalInput), architecture
-table, development commands (`swift build`, `swift test`, `swift run swifttui-demo`),
-and roadmap.
+List, Block, Gauge, Tabs, Table, Sparkline, Scrollbar, Rule, Text, Padding,
+Clear, TerminalInput), architecture table, development commands (`swift build`,
+`swift test`, `swift run swifttui-demo`), and roadmap.
 
 ### `readfiles.md`
 This file — a file-by-file explanation of the project, including the feature index,
@@ -111,10 +133,10 @@ The core of the library, organized into marked sections:
 
 Base widgets delegate ANSI formatting to `StyleRenderer.apply` so styling is
 consistent across the whole library. The closing comment lists the public API
-types declared across all source files.
+types declared across source files.
 
 ### `StyleRenderer.swift`
-Shared utility for ANSI output, introduced with the new features:
+Shared utility for ANSI output:
 - `StyleRenderer.prefix(for:)` builds the ANSI code prefix for a `Style`.
 - `StyleRenderer.apply(_:style:)` wraps text in style codes plus a reset.
 - `StyleRenderer.render(_:)` renders styled text segments, merging adjacent
@@ -166,9 +188,9 @@ a single row of block-element bars (`▁▂▃▄▅▆▇█` by default):
 - `style` is applied to the whole rendered line via `StyleRenderer.apply`.
 
 Negative, `nan`, and infinite values are treated as zero; values are clamped to
-`0...maximum`. A zero scale (for example, all values are zero) uses the lowest
-symbol instead of dividing by zero. Data longer than `rect.width` is clipped,
-shorter data is padded with spaces, and rows beyond the first are blank.
+`0...maximum`. A zero scale uses the lowest symbol instead of dividing by zero.
+Data longer than `rect.width` is clipped, shorter data is padded with spaces,
+and rows beyond the first are blank.
 
 ### `Scrollbar.swift` — Feature 6: Scroll position indicator
 Declares `ScrollbarOrientation` (`.vertical`, `.horizontal`) and the `Scrollbar`
@@ -184,26 +206,75 @@ widget for showing a thumb's position within a scrollable content area:
 
 A vertical scrollbar draws in the first column of `rect` with remaining columns
 blank; a horizontal scrollbar draws in the first row with remaining rows blank.
-Both merge adjacent equal-style cells with `StyleRenderer.render` so ANSI output
-stays compact, and both return `""` for an empty rect.
+Both merge adjacent equal-style cells with `StyleRenderer.render`.
+
+### `Rule.swift` — Feature 7: Divider line
+Defines the `Rule` widget, a horizontal divider that fills the first row with a
+repeating `symbol` (default `─`). An optional `title` is placed at `start`,
+`center`, or `end` alignment; long titles are clipped to the available width.
+Remaining rows in the rect are padded with spaces.
+
+### `Text.swift` — Feature 8: Inline styled spans
+Defines `TextSpan` (text + `Style`) and the `Text` widget for rendering a
+sequence of spans as a single composed line. Spans are clipped to `rect.width`,
+joined with `StyleRenderer.render` (which merges adjacent equal styles), and
+aligned (`start`/`center`/`end`) within the available width. Extra rows are padded.
+
+### `Padding.swift` — Feature 9: Layout inset wrapper
+Defines `Insets` (top/right/bottom/left, with convenience initializers) and the
+`Padding` widget. `Padding` renders its child into the inner rect reduced by
+insets, then pads the surrounding area with spaces so output fills the full rect.
+Convenience initializers accept edge values or horizontal/vertical insets.
+
+### `Clear.swift` — Feature 10: Area reset
+Defines the `Clear` widget, which fills the entire render rect with spaces using
+an optional `style`. Useful for erasing a region before drawing other content or
+as a layout placeholder.
+
+### `BarChart.swift` — Feature 11: Horizontal bar chart
+Defines `BarChartItem` (`label`, `value`, optional `style`) and `BarChart`.
+Each item renders on its own row as a right-aligned label, a filled bar, and an
+optional numeric value. Bar lengths scale against `maximum` (or the largest item
+value). Values are sanitized (negative/non-finite become zero), rows are clipped
+to `rect.height`, and output is padded/clipped to `rect.width`.
+
+### `ListWidget.swift` — Feature 12: Scrollable selectable list
+Defines `ListWidget`, a stateful-friendly list renderer with `items`,
+`selectedIndex`, `offset`, `style`, `selectedStyle`, and `highlightSymbol`.
+The visible window is resolved so the selected item stays in view (scrolling the
+offset as needed). Selected rows use `highlightSymbol` and `selectedStyle`;
+other rows are padded to full width.
+
+### `Tree.swift` — Feature 13: Hierarchical tree view
+Defines `TreeNode` (`label`, `children`, `expanded`) and `Tree`. The tree is
+flattened depth-first into display lines with indentation and markers (`v` for
+expanded nodes with children, `>` for collapsed nodes, `-` for leaves). Collapsed
+nodes hide descendants. Lines are clipped/padded to the rect.
+
+### `Spinner.swift` — Feature 14: Activity indicator
+Defines `Spinner`, a single-row widget that renders one frame selected by
+`frameIndex` (wrapped modulo frame count, including negative indices). Optional
+`label` text is rendered after the glyph. Frames and styles are configurable;
+defaults use a classic `| / - \` sequence.
+
+### `Canvas.swift` — Feature 15: Drawing canvas
+Defines `Canvas`, a mutable 2D character buffer (`width` x `height`) that also
+conforms to `Widget`. It supports `get`/`set`, `drawHorizontalLine`,
+`drawVerticalLine`, and `drawText` with bounds clipping. `render(in:)` emits the
+buffer rows (clipped/padded to the requested rect) styled with `style`.
 
 ## Demo executable (`Sources/swifttuiDemo/`)
 
 ### `main.swift`
 A runnable showcase (`swift run swifttui-demo`) that prints examples of the core
 API (`Rect`, `Point`, `Size`, `Style`, `Color`, `Modifier`, `Constraint`,
-`Alignment`, `Paragraph`, `List`, `Key`, `Event`) and then demonstrates all six
-features:
-1. `Gauge` — progress bar with a custom label.
-2. `Tabs` — selected tab among three titles.
-3. `TerminalInput` — parsing raw ANSI input into `Event` values.
-4. `Table` — header and two body rows.
-5. `Sparkline` — trend bars with magenta styling.
-6. `Scrollbar` — vertical thumb positioned at 15/100 with a 25-line viewport.
+`Alignment`, `Paragraph`, `List`, `Key`, `Event`) and then demonstrates features:
+Gauge, Tabs, TerminalInput, Table, Sparkline, Scrollbar, Rule, Text, Padding,
+Clear, BarChart, ListWidget, Tree, Spinner, and Canvas.
 
 ## Step-by-step examples (`examples/`)
 
-Seven standalone Swift scripts teach the library progressively. Each file has
+Ten standalone Swift scripts teach the library progressively. Each file has
 top-level code, so one file is compiled at a time against the built library
 (`swift build`, then `swiftc -swift-version 6 -I .build/debug -L .build/debug
 -lswifttui examples/<file>.swift -o /tmp/example`); `examples/README.md` gives
@@ -222,10 +293,14 @@ the exact commands and a walkthrough of each step:
    UTF-8, and incomplete escape sequences.
 7. `07_full_dashboard.swift` — a stateful UI composing a custom `Widget` from
    `Tabs`, `Gauge`, `Sparkline`, `Table`, `Block`, `Scrollbar`, and `TerminalInput`.
+8. `08_rule_text_padding_clear.swift` — `Rule`, `Text`/`TextSpan`, `Padding`/`Insets`,
+   and `Clear` composition helpers.
+9. `09_barchart_list_tree.swift` — `BarChart`, scrollable `ListWidget`, and `Tree`.
+10. `10_spinner_canvas.swift` — `Spinner` frames and mutable `Canvas` drawing.
 
 ## Test files (`Tests/swifttuiTests/`)
 
-Both files use the Swift Testing framework (`import Testing`, `@Test`, `#expect`)
+All test files use the Swift Testing framework (`import Testing`, `@Test`, `#expect`)
 and import the library with `@testable import swifttui`.
 
 ### `swifttuiTests.swift`
@@ -234,7 +309,7 @@ ANSI codes, styles, `Paragraph`, `Button`, `List`, `Block`, `Key`, `Event`, and
 alignment offsets.
 
 ### `FeatureTests.swift`
-Tests for all six features and supporting changes:
+Tests for features 1-10 and supporting changes:
 - `Gauge` percentage/fill output, ratio clamping, and empty-rect handling.
 - `Tabs` selected styling, width clipping, and index clamping.
 - `TerminalInput` arrows, control keys, Home/End/Delete, resize reports, UTF-8
@@ -244,12 +319,24 @@ Tests for all six features and supporting changes:
   with custom symbols, and empty rect/data handling.
 - `Scrollbar` vertical thumb position/size, horizontal rendering, position and
   viewport clamping, and empty-rect handling.
-- `Block` child rendering, `StyleRenderer.visibleLength`, and the `Key.home` /
-  `Key.end` cases.
+- `Rule` line/title rendering, alignment/clipping, and padding.
+- `Text` styled spans, alignment/clipping, and empty-rect handling.
+- `Padding` inset layout, small-rect behavior, and convenience init.
+- `Clear` fill output, styled output, and empty-rect handling.
+- `Block` child rendering, `StyleRenderer.visibleLength`, and `Key.home`/`Key.end`.
 
 Helpers at the bottom of the file: `plainLines(_:)` strips ANSI codes and drops
-the trailing empty line from a render, and `stripANSI(_:)` removes CSI sequences
-so tests can inspect printable characters.
+the trailing empty line from a render, and `stripANSI(_:)` removes CSI sequences.
+
+### `MoreFeatureTests.swift`
+Tests for features 11-15:
+- `BarChart` bar/value rendering, scaling behavior, clipping, and empty-rect handling.
+- `ListWidget` selection window scrolling, padding, and empty-rect handling.
+- `Tree` hierarchy/expand-collapse rendering, clipping, and empty-rect handling.
+- `Spinner` frame selection/label, negative-index wrapping, and empty-rect handling.
+- `Canvas` drawing primitives, bounds clipping, and empty-rect handling.
+
+Includes local `plainLines(_:)` / `stripANSI(_:)` helpers for printable assertions.
 
 ## Public API at a glance
 
@@ -257,53 +344,31 @@ so tests can inspect printable characters.
   `Alignment`, `verticalLayout`, `gridLayout`, `Frame`
 - **Styling**: `Color`, `Modifier`, `Style`, `StyleRenderer`
 - **Widgets**: `Widget`, `AnyWidget`, `Block`, `Paragraph`, `Button`, `List`,
-  `Gauge`, `Tabs`, `Table`, `Sparkline`, `Scrollbar`
-- **Input**: `Key`, `Event`, `TerminalInput`, `ScrollbarOrientation`
-- **Convenience**: `Style.primaryBackground`, `Style.primaryText`,
-  `Widget.styledRender`, `borderedParagraph`, `centeredText`
-
-All public types are value types (`struct`/`enum`) conforming to `Sendable` so
-they can be shared safely across Swift 6 concurrency domains.
+  `Gauge`, `Tabs`, `Table`, `Sparkline`, `Scrollbar`, `Rule`, `Text`, `Padding`,
+  `Clear`, `BarChart`, `ListWidget`, `Tree`, `Spinner`, `Canvas`
+- **Widget support types**: `ScrollbarOrientation`, `TextSpan`, `Insets`,
+  `BarChartItem`, `TreeNode`
+- **Input/events**: `Key`, `Event`, `TerminalInput`
 
 ## Rendering conventions
 
-Every widget follows the same set of rules:
-1. Implement `Widget.render(in rect: Rect) -> String` and treat `rect.width` and
-   `rect.height` as hard upper bounds (clamp with `Swift.max(0, ...)` and return
-   `""` when either dimension is zero).
-2. Produce one line per row of `rect`, terminated by `"\n"`; fill unused space
-   with spaces so lines have a predictable width.
-3. Route ANSI codes through `StyleRenderer` (`apply` or `render`) and always end
-   styled runs with the reset sequence `\u{001B}[0m`.
-4. Merge adjacent cells with the same `Style` into a single run to keep escape
-   sequences compact.
-5. Clamp caller-supplied indices, ratios, and positions during rendering rather
-   than trapping on out-of-range input.
+- Widgets conform to `Widget` and implement `render(in rect: Rect) -> String`.
+- Most widgets return `""` for empty rects and clip/pad output to fit the rect.
+- Styling is applied through `StyleRenderer`; adjacent runs with the same style
+  are merged to reduce ANSI noise.
+- Text measurement for layout-sensitive rendering should use
+  `StyleRenderer.visibleLength(of:)` when strings may contain ANSI escapes.
+- Indices/ratios/scroll positions are clamped during rendering to avoid traps.
 
 ## Extending the library
 
 To add a new widget:
-1. Create `Sources/swifttui/<WidgetName>.swift` with a `public struct` (or
-   `enum`) conforming to `Widget`, using `public let` configuration properties
-   and an `init` with sensible defaults.
-2. Implement `render(in:)` following the rendering conventions above, using
-   `StyleRenderer` for ANSI output.
-3. Add tests under `Tests/swifttuiTests/FeatureTests.swift` covering normal
-   output, clipping, and empty-rect behavior.
-4. Showcase the widget in `Sources/swifttuiDemo/main.swift` and add a numbered
-   script under `examples/` (then describe it in `examples/README.md`).
-5. Document it in `README.md` and this file (including the package layout,
-   feature index, and step-by-step examples section).
-6. Update the public API export comment at the bottom of `swifttui.swift`.
+1. Create a new `Sources/swifttui/<Name>.swift` file and declare a public type
+   that conforms to `Widget`.
+2. Render into the provided `Rect`, clamp inputs, and use `StyleRenderer` for
+   ANSI styling.
+3. Add tests under `Tests/swifttuiTests/` (Swift Testing `@Test` functions).
+4. Update `Sources/swifttuiDemo/main.swift`, `examples/` (if helpful), `README.md`,
+   and this `readfiles.md` so the feature is discoverable.
 
-## How the pieces fit together
-
-A typical flow is: `TerminalInput` decodes terminal input into `Key`/`Event`
-values -> application state selects widgets and styles -> widgets such as
-`Paragraph`, `List`, `Gauge`, `Tabs`, `Table`, `Sparkline`, and `Scrollbar`
-render into a `Rect` (optionally wrapped in a `Block` or positioned with layout
-helpers) -> `StyleRenderer` produces ANSI escape sequences -> the resulting
-string is written to the terminal.
-
-Build, test, and run the demo with `swift build`, `swift test`, and
-`swift run swifttui-demo`.
+Run `swift build` and `swift test` from the repository root to validate changes.

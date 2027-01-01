@@ -136,5 +136,40 @@ let clear = Clear(style: Style(background: .blue))
 print("Clear rendered (blue background line):")
 print(clear.render(in: Rect(x: 0, y: 0, width: 10, height: 1)), terminator: "")
 
+// Feature 11: BarChart
+let chart = BarChart([
+    BarChartItem("Swift", value: 9),
+    BarChartItem("Go", value: 6),
+    BarChartItem("Rust", value: 7)
+], maximum: 10)
+print("\nBarChart rendered:")
+print(chart.render(in: Rect(x: 0, y: 0, width: 24, height: 3)), terminator: "")
+
+// Feature 12: ListWidget (scrolling)
+let listWidget = ListWidget(items: ["One", "Two", "Three", "Four"], selectedIndex: 2, offset: 1)
+print("ListWidget rendered:")
+print(listWidget.render(in: Rect(x: 0, y: 0, width: 12, height: 3)), terminator: "")
+
+// Feature 13: Tree
+let tree = Tree([
+    TreeNode("src", children: [TreeNode("main.swift"), TreeNode("lib.swift")], expanded: true),
+    TreeNode("Tests", children: [TreeNode("demo.swift")], expanded: false)
+])
+print("Tree rendered:")
+print(tree.render(in: Rect(x: 0, y: 0, width: 20, height: 4)), terminator: "")
+
+// Feature 14: Spinner
+let spinner = Spinner(frameIndex: 1, label: "Loading")
+print("Spinner rendered:")
+print(spinner.render(in: Rect(x: 0, y: 0, width: 16, height: 1)), terminator: "")
+
+// Feature 15: Canvas
+var canvas = Canvas(width: 10, height: 3)
+canvas.drawHorizontalLine(y: 0, x0: 0, x1: 9, char: "-")
+canvas.drawText(x: 1, y: 1, text: "Canvas")
+canvas.drawVerticalLine(x: 0, y0: 0, y1: 2, char: "|")
+print("Canvas rendered:")
+print(canvas.render(in: Rect(x: 0, y: 0, width: 10, height: 3)), terminator: "")
+
 print("\nswifttui Demo Complete!")
 print("This is a terminal UI library inspired by ratatui, written in Swift.")

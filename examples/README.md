@@ -1,6 +1,6 @@
 # Step-by-step examples
 
-This folder contains seven standalone Swift scripts that introduce `swifttui` one
+This folder contains ten standalone Swift scripts that introduce `swifttui` one
 concept at a time. Each file is a complete program with top-level code: read it in
 order, then compile and run the single file you are studying.
 
@@ -72,6 +72,21 @@ tab and scroll offset, `handle(_:)` updates it from `Key` presses produced by
 `TerminalInput`, and `DashboardContent` is a custom `Widget` that composes
 `Tabs`, `Gauge`, `Sparkline`, and `Table` into one `Rect`. `Block` adds the frame
 and `Scrollbar` shows the current scroll position.
+
+### Step 8 — `08_rule_text_padding_clear.swift`: Rule, Text, Padding, Clear
+Small composition helpers: `Rule` draws a horizontal divider with an optional
+title, `Text` renders inline `TextSpan` runs with per-span styles, `Padding`
+insets a child widget with `Insets`, and `Clear` fills an area with spaces.
+
+### Step 9 — `09_barchart_list_tree.swift`: BarChart, ListWidget, Tree
+Data-oriented widgets: `BarChart` renders labeled horizontal bars scaled to a
+maximum, `ListWidget` shows a windowed/scrollable selection over items, and
+`Tree` renders hierarchical `TreeNode` values with expand/collapse markers.
+
+### Step 10 — `10_spinner_canvas.swift`: Spinner and Canvas
+`Spinner` renders one frame selected by an index (useful for animations driven by
+your own event loop), and `Canvas` is a mutable character buffer with drawing
+primitives (`set`, lines, text) that can be rendered as a widget.
 
 ## What to notice across the steps
 
