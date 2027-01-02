@@ -11,7 +11,7 @@ Features
 Widget-based architecture — Build terminal interfaces using reusable components.
 Layout primitives — Geometry types, constraints, alignment, and layout helpers.
 Styling system — Foreground colors, background colors, and text modifiers.
-Built-in widgets — Block, Paragraph, Button, List, Gauge (progress bar), Tabs (tab bar), Table (tabular data), Sparkline (compact trend bars), and Scrollbar (scroll indicator).
+Built-in widgets — Block, Paragraph, Button, List, Gauge (progress bar), Tabs (tab bar), Table (tabular data), Sparkline (compact trend bars), Scrollbar (scroll indicator), Rule, Text, Padding, Clear, BarChart, ListWidget, Tree, Spinner, Canvas, Checkbox, RadioGroup, InputField, StatusBar, Toast, and Badge.
 Terminal events — Keyboard and terminal event representations, plus ANSI input parsing with `TerminalInput`.
 Modern Swift — Built with Swift 6 language mode and Sendable support in core types.
 Getting Started
@@ -127,7 +127,7 @@ print(
     )
 )
 
-Gauge, Tabs, Table, Sparkline, Scrollbar, Rule, Text, Padding, Clear, BarChart, ListWidget, Tree, Spinner, Canvas, and TerminalInput
+Gauge, Tabs, Table, Sparkline, Scrollbar, Rule, Text, Padding, Clear, BarChart, ListWidget, Tree, Spinner, Canvas, Checkbox, RadioGroup, InputField, StatusBar, Toast, Badge, and TerminalInput
 swift
 let gauge = Gauge(ratio: 0.65, label: "Downloading")
 print(gauge.render(in: Rect(x: 0, y: 0, width: 30, height: 1)))
@@ -180,6 +180,24 @@ print(spinner.render(in: Rect(x: 0, y: 0, width: 16, height: 1)))
 var canvas = Canvas(width: 8, height: 2)
 canvas.drawText(x: 1, y: 1, text: "Hello")
 print(canvas.render(in: Rect(x: 0, y: 0, width: 8, height: 2)))
+
+let checkbox = Checkbox("Remember me", isChecked: true)
+print(checkbox.render(in: Rect(x: 0, y: 0, width: 20, height: 1)))
+
+let radio = RadioGroup(["Small", "Medium", "Large"], selectedIndex: 1)
+print(radio.render(in: Rect(x: 0, y: 0, width: 14, height: 3)))
+
+let input = InputField(value: "hello", placeholder: "Name", cursorIndex: 5)
+print(input.render(in: Rect(x: 0, y: 0, width: 20, height: 1)))
+
+let status = StatusBar(left: "Ready", center: "swifttui", right: "Ln 1")
+print(status.render(in: Rect(x: 0, y: 0, width: 40, height: 1)))
+
+let toast = Toast("Saved successfully", level: .success)
+print(toast.render(in: Rect(x: 0, y: 0, width: 30, height: 1)))
+
+let badge = Badge("NEW", style: Style(foreground: .black, background: .green))
+print(badge.render(in: Rect(x: 0, y: 0, width: 8, height: 1)))
 
 // Decode raw terminal input (including ANSI escape sequences)
 let events = TerminalInput.parse("\u{001B}[A\r")

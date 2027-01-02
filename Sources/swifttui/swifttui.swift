@@ -680,5 +680,6 @@ public func centeredText(_ text: String, style: Style = Style(), in rect: Rect) 
 // Users can import swifttui and use: Rect, Size, Point, Style, Color, Modifier,
 // Widget, Block, Paragraph, Button, List, Gauge, Tabs, Table, Sparkline,
 // Scrollbar, ScrollbarOrientation, Rule, Text, TextSpan, Padding, Insets, Clear,
-// BarChart, BarChartItem, ListWidget, Tree, TreeNode, Spinner, Canvas,
+// BarChart, BarChartItem, ListWidget, Tree, TreeNode, Spinner, Canvas, Checkbox,
+// RadioGroup, InputField, StatusBar, Toast, Toast.Level, Badge,
 // verticalLayout, gridLayout, Frame, Key, Event, StyleRenderer and TerminalInput.
